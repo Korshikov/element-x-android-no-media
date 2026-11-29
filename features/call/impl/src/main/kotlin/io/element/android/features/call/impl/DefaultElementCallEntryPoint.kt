@@ -41,6 +41,7 @@ class DefaultElementCallEntryPoint(
     }
 
     override fun startCall(callData: CallData) {
+        if (!callData.isAudioCall) return
         // The flag is backed by storage, so it has to be read asynchronously. Caching it in an
         // eagerly started StateFlow would race: a call placed just after app start could be routed
         // on the default value before the real one arrived.
@@ -67,6 +68,7 @@ class DefaultElementCallEntryPoint(
         notificationChannelId: String,
         textContent: String?,
     ) {
+        if (!callData.isAudioCall) return
         val incomingCallNotificationData = CallNotificationData(
             sessionId = callData.sessionId,
             roomId = callData.roomId,

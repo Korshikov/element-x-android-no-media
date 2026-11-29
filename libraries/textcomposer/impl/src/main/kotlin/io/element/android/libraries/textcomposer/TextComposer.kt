@@ -267,15 +267,10 @@ fun TextComposer(
             !canSendTextMessage ->
                 when (voiceMessageState) {
                     VoiceMessageState.Idle -> EndButtonParams(
-                        endButtonContentDescriptionResId = CommonStrings.a11y_voice_message_record,
-                        endButtonClick = {
-                            performHapticFeedback()
-                            onVoiceRecorderEvent.invoke(VoiceMessageRecorderEvent.Start)
-                        },
+                        endButtonContentDescriptionResId = CommonStrings.action_send_message,
+                        endButtonClick = {},
                         endButtonContent = @Composable {
-                            VoiceMessageRecorderButtonIcon(
-                                isRecording = false,
-                            )
+                            SendButtonIcon(canSendMessage = false, isEditing = composerMode.isEditing)
                         }
                     )
                     is VoiceMessageState.Recording -> EndButtonParams(
@@ -485,46 +480,20 @@ private fun StandardLayout(
                 is MessageComposerMode.EditCaption -> {
                     Spacer(modifier = Modifier.width(19.dp))
                 }
-                MessageComposerMode.Normal,
-                is MessageComposerMode.Edit,
-                is MessageComposerMode.Reply -> {
-                    val endPadding = if (voiceMessageState is VoiceMessageState.Idle) 0.dp else 3.dp
-                    // To avoid loosing keyboard focus, the IconButton has to be defined here and has to be always enabled.
-                    IconButton(
-                        modifier = Modifier
-                            .padding(top = 5.dp, bottom = 5.dp, start = 3.dp, end = endPadding)
-                            .size(48.dp),
-                        onClick = {
-                            if (voiceMessageState is VoiceMessageState.Idle) {
-                                onAddAttachment()
-                            } else {
+                else -> {
+                    if (voiceMessageState !is VoiceMessageState.Idle) {
+                        IconButton(
+                            modifier = Modifier.padding(top = 5.dp, bottom = 5.dp, start = 3.dp, end = 3.dp).size(48.dp),
+                            onClick = {
                                 when (voiceMessageState) {
-                                    is VoiceMessageState.Preview -> if (!voiceMessageState.isSending) {
-                                        onDeleteVoiceMessage()
-                                    }
-                                    is VoiceMessageState.Recording ->
-                                        onVoiceRecorderEvent(VoiceMessageRecorderEvent.Cancel)
+                                    is VoiceMessageState.Preview -> if (!voiceMessageState.isSending) onDeleteVoiceMessage()
+                                    is VoiceMessageState.Recording -> onVoiceRecorderEvent(VoiceMessageRecorderEvent.Cancel)
                                 }
-                            }
-                        },
-                    ) {
-                        if (voiceMessageState is VoiceMessageState.Idle) {
-                            Icon(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .size(30.dp)
-                                    .background(ElementTheme.colors.iconPrimary)
-                                    .padding(3.dp),
-                                imageVector = CompoundIcons.Plus(),
-                                contentDescription = stringResource(R.string.rich_text_editor_a11y_add_attachment),
-                                tint = ElementTheme.colors.iconOnSolidPrimary
-                            )
-                        } else {
+                            },
+                        ) {
                             when (voiceMessageState) {
-                                is VoiceMessageState.Preview ->
-                                    VoiceMessageDeleteButtonIcon(enabled = !voiceMessageState.isSending)
-                                is VoiceMessageState.Recording ->
-                                    VoiceMessageDeleteButtonIcon(enabled = true)
+                                is VoiceMessageState.Preview -> VoiceMessageDeleteButtonIcon(enabled = !voiceMessageState.isSending)
+                                is VoiceMessageState.Recording -> VoiceMessageDeleteButtonIcon(enabled = true)
                             }
                         }
                     }
