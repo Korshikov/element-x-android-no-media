@@ -5,6 +5,8 @@
 
 # Element X Android
 
+> This fork experiments with text chat and audio calls while restricting media. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for behavior, limitations, builds, and device verification.
+
 Element X Android is the next-generation [Matrix](https://matrix.org/) client provided by [Element](https://element.io/).
 
 Compared to the previous-generation [Element Classic](https://github.com/element-hq/element-android), the application is a total rewrite, using the [Matrix Rust SDK](https://github.com/matrix-org/matrix-rust-sdk) underneath and targeting devices running Android 7+. The UI layer is written using [Jetpack Compose](https://developer.android.com/jetpack/compose), and the navigation is managed using [Appyx](https://github.com/bumble-tech/appyx).

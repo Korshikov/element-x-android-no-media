@@ -45,12 +45,7 @@ class DefaultMediaSenderFactory(
     override fun create(
         timelineMode: Timeline.Mode,
     ): MediaSender {
-        return DefaultMediaSender(
-            preProcessor = preProcessor,
-            room = room,
-            timelineMode = timelineMode,
-            mediaOptimizationConfigProvider = mediaOptimizationConfigProvider,
-        )
+        return DisabledMediaSender
     }
 }
 
@@ -63,12 +58,7 @@ class DefaultMediaSenderRoomFactory(
         client: MatrixClient,
         room: JoinedRoom,
     ): MediaSender {
-        return DefaultMediaSender(
-            preProcessor = preProcessor,
-            room = room,
-            timelineMode = Timeline.Mode.Live,
-            mediaOptimizationConfigProvider = mediaOptimizationConfigProviderFactory.create(client),
-        )
+        return DisabledMediaSender
     }
 }
 

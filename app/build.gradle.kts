@@ -115,7 +115,7 @@ android {
     buildTypes {
         val oAuthRedirectSchemeBase = BuildTimeConfig.METADATA_HOST_REVERSED ?: "io.element.android"
         getByName("debug") {
-            resValue("string", "app_name", "$baseAppName dbg")
+            resValue("string", "app_name", "$baseAppName dbg no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
@@ -126,7 +126,7 @@ android {
         }
 
         getByName("release") {
-            resValue("string", "app_name", baseAppName)
+            resValue("string", "app_name", "$baseAppName no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
@@ -150,7 +150,7 @@ android {
             initWith(release)
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-nightly"
-            resValue("string", "app_name", "$baseAppName nightly")
+            resValue("string", "app_name", "$baseAppName nightly no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
