@@ -13,13 +13,15 @@ These changes do not prove that previews, forwarding, share intents, notificatio
 
 ## Build and install
 
-Use JDK 21, Android SDK Platform 37.1 and Build Tools 37.0.0:
+Use JDK 21, Android SDK Platform 37.1 and Build Tools 37.0.0. Install Git LFS and fetch the test assets before running the unit tests:
 
 ```sh
 ./gradlew :app:assembleFdroidDebug
 ```
 
-The build produces ABI-specific APKs as well as a universal APK under `app/build/outputs/apk/fdroid/debug/`. For the intended Redmi 10C, select the `arm64-v8a` APK after confirming the device reports that ABI (`adb shell getprop ro.product.cpu.abilist`). The smaller ABI-specific APK reduces package size; it is not a device-specific performance tuning. The debug APK is for evaluation, uses a publicly available debug signing key, and is not a production release.
+The `:app:assembleFdroidDebug` build succeeded on macOS, and `:libraries:mediaupload:impl:testDebugUnitTest` passed 38 tests with 9 skipped after fetching Git LFS test assets. These checks do not replace testing on a phone.
+
+The build produces ABI-specific APKs as well as a universal APK under `app/build/outputs/apk/fdroid/debug/`. For the intended Redmi 10C, select the `arm64-v8a` APK after confirming the device reports that ABI (`adb shell getprop ro.product.cpu.abilist`). The smaller ABI-specific APK reduces package size; it is not a device-specific performance tuning. The debug APK is for evaluation, uses a publicly available debug signing key, and is not a production release. This build packaged some native libraries without stripping debug symbols, so its size has not been fully optimized.
 
 ## Device acceptance checklist
 
