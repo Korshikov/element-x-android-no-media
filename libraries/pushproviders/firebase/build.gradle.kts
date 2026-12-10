@@ -8,6 +8,7 @@
 
 @file:Suppress("UnstableApiUsage")
 
+import extension.buildConfigFieldStr
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
 
@@ -18,7 +19,17 @@ plugins {
 android {
     namespace = "io.element.android.libraries.pushproviders.firebase"
 
+    defaultConfig {
+        buildConfigFieldStr(
+            "PUSH_GATEWAY_URL",
+            providers.environmentVariable("NO_MEDIA_PUSH_GATEWAY_URL")
+                .orElse(providers.gradleProperty("noMediaPushGatewayUrl"))
+                .getOrElse(""),
+        )
+    }
+
     buildFeatures {
+        buildConfig = true
         resValues = true
     }
 

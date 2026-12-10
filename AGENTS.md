@@ -121,3 +121,10 @@ We wrap the `matrix-rust-sdk` to isolate the UI from the underlying SDK.
 - Naming: SDK `Room` → `JoinedRoom` or `RoomInfo`.
 - Type Mapping: Map Rust SDK types to Kotlin data classes in the `api` module to avoid leaking `MatrixRustSDK` into the UI.
 - Always follow Kotlin naming conventions (e.g., `userId` instead of `userID`).
+
+
+## Deployment privacy
+
+Keep deployment-specific domains, IP addresses, hostnames, Firebase project identifiers, server paths/topology, credentials and signing material out of tracked files, commit messages, pull requests and public logs. Use environment variables or ignored local configuration. Public documentation must describe generic setup only.
+
+Before publishing, inspect both the complete change and the commits being pushed. Keep actual deployment documentation outside this repository.

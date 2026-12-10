@@ -9,10 +9,10 @@
 package config
 
 object BuildTimeConfig {
-    const val APPLICATION_ID = "io.element.android.x"
+    const val APPLICATION_ID = "com.korshikov.elementx.nomedia"
     const val APPLICATION_NAME = "Element X"
-    val METADATA_HOST_REVERSED: String? = null
-    val OAUTH_CLIENT_URL_PATH: String? = "apps/android"
+    val METADATA_HOST_REVERSED: String? = APPLICATION_ID
+    val OAUTH_CLIENT_URL_PATH: String? = null
     val URL_WEBSITE: String? = null
     val URL_LOGO: String? = null
     val URL_COPYRIGHT: String? = null
@@ -31,9 +31,9 @@ object BuildTimeConfig {
     val BUG_REPORT_APP_NAME: String? = null
     const val PUSH_CONFIG_INCLUDE_FIREBASE: Boolean = true
     const val PUSH_CONFIG_INCLUDE_UNIFIED_PUSH: Boolean = true
-    val PUSHER_APP_ID_RELEASE: String? = null
-    val PUSHER_APP_ID_DEBUG: String? = null
-    val PUSHER_APP_ID_NIGHTLY: String? = null
-    const val ELEMENT_LINKS_ENABLED: Boolean = true
+    val PUSHER_APP_ID_RELEASE: String? = APPLICATION_ID
+    val PUSHER_APP_ID_DEBUG: String? = "$APPLICATION_ID.debug"
+    val PUSHER_APP_ID_NIGHTLY: String? = "$APPLICATION_ID.nightly"
+    const val ELEMENT_LINKS_ENABLED: Boolean = false
     const val ELEMENT_MOBILE_LINK_PATH: String = "/element/"
 }

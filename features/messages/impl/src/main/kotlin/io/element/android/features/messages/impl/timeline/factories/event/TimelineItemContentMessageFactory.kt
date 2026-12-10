@@ -28,6 +28,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemNoticeContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
 import io.element.android.libraries.androidutils.filesize.FileSizeFormatter
@@ -85,6 +86,11 @@ class TimelineItemContentMessageFactory(
         senderProfile: ProfileDetails,
         eventId: EventId?,
     ): TimelineItemEventContent {
+        when (content.type) {
+            is ImageMessageType, is StickerMessageType, is VideoMessageType, is GalleryMessageType,
+            is AudioMessageType, is VoiceMessageType, is FileMessageType -> return TimelineItemUnknownContent
+            else -> Unit
+        }
         return when (val messageType = content.type) {
             is EmoteMessageType -> {
                 val senderDisambiguatedDisplayName = senderProfile.getDisambiguatedDisplayName(senderId)

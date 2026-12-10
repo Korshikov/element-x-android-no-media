@@ -26,6 +26,8 @@ import extension.locales
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
 import java.util.Locale
+import java.util.Properties
+import java.net.URI
 
 plugins {
     id("io.element.android-compose-application")
@@ -34,8 +36,33 @@ plugins {
     id("kotlin-parcelize")
     alias(libs.plugins.licensee)
     alias(libs.plugins.kotlin.serialization)
-    // To be able to update the firebase.xml files, uncomment and build the project
-    // alias(libs.plugins.gms.google.services)
+    alias(libs.plugins.gms.google.services)
+}
+
+val noMediaSigning = Properties()
+val noMediaSigningFile = providers.environmentVariable("NO_MEDIA_SIGNING_PROPERTIES").orNull
+noMediaSigningFile?.let { file(it).inputStream().use(noMediaSigning::load) }
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+    require(noMediaSigningFile != null) {
+        "Set NO_MEDIA_SIGNING_PROPERTIES to the private release signing properties file."
+    }
+}
+
+val noMediaPushGatewayUrl = providers.environmentVariable("NO_MEDIA_PUSH_GATEWAY_URL")
+    .orElse(providers.gradleProperty("noMediaPushGatewayUrl"))
+tasks.matching { it.name.startsWith("preGplay") && it.name.endsWith("Build") }.configureEach {
+    doFirst {
+        val configured = runCatching {
+            val uri = URI(noMediaPushGatewayUrl.getOrElse(""))
+            uri.scheme == "https" && !uri.host.isNullOrBlank()
+        }.getOrDefault(false)
+        require(configured) { "Set NO_MEDIA_PUSH_GATEWAY_URL to your HTTPS Matrix push gateway endpoint." }
+    }
+}
+
+// F-Droid has no Firebase SDK and needs no Google configuration.
+tasks.withType<com.google.gms.googleservices.GoogleServicesTask>().configureEach {
+    onlyIf { !name.contains("Fdroid") }
 }
 
 android {
@@ -90,6 +117,14 @@ android {
     }
 
     signingConfigs {
+        create("noMediaRelease") {
+            if (noMediaSigningFile != null) {
+                storeFile = file(requireNotNull(noMediaSigning.getProperty("storeFile")))
+                keyAlias = requireNotNull(noMediaSigning.getProperty("keyAlias"))
+                storePassword = requireNotNull(noMediaSigning.getProperty("storePassword"))
+                keyPassword = requireNotNull(noMediaSigning.getProperty("keyPassword"))
+            }
+        }
         getByName("debug") {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
@@ -115,7 +150,7 @@ android {
     buildTypes {
         val oAuthRedirectSchemeBase = BuildTimeConfig.METADATA_HOST_REVERSED ?: "io.element.android"
         getByName("debug") {
-            resValue("string", "app_name", "$baseAppName dbg")
+            resValue("string", "app_name", "$baseAppName dbg no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
@@ -126,13 +161,13 @@ android {
         }
 
         getByName("release") {
-            resValue("string", "app_name", baseAppName)
+            resValue("string", "app_name", "$baseAppName no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
                 oAuthRedirectSchemeBase,
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("noMediaRelease")
 
             optimization {
                 enable = true
@@ -150,7 +185,7 @@ android {
             initWith(release)
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-nightly"
-            resValue("string", "app_name", "$baseAppName nightly")
+            resValue("string", "app_name", "$baseAppName nightly no media")
             resValue(
                 "string",
                 "login_redirect_scheme",
