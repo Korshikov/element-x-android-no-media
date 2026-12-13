@@ -267,15 +267,10 @@ fun TextComposer(
             !canSendTextMessage ->
                 when (voiceMessageState) {
                     VoiceMessageState.Idle -> EndButtonParams(
-                        endButtonContentDescriptionResId = CommonStrings.a11y_voice_message_record,
-                        endButtonClick = {
-                            performHapticFeedback()
-                            onVoiceRecorderEvent.invoke(VoiceMessageRecorderEvent.Start)
-                        },
+                        endButtonContentDescriptionResId = CommonStrings.action_send_message,
+                        endButtonClick = {},
                         endButtonContent = @Composable {
-                            VoiceMessageRecorderButtonIcon(
-                                isRecording = false,
-                            )
+                            SendButtonIcon(canSendMessage = false, isEditing = composerMode.isEditing)
                         }
                     )
                     is VoiceMessageState.Recording -> EndButtonParams(

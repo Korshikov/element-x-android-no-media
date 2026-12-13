@@ -12,7 +12,7 @@
       The category must match SHARE_TARGET_CATEGORY in that class.
     -->
     <share-target android:targetClass="io.element.android.x.MainActivity">
-        <data android:mimeType="*/*" />
+        <data android:mimeType="text/plain" />
         <category android:name="io.element.android.category.SHARE_TARGET" />
     </share-target>
 </shortcuts>

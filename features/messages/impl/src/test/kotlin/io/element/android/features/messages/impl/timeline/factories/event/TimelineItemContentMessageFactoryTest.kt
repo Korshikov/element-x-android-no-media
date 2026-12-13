@@ -22,9 +22,7 @@ import io.element.android.features.location.api.Location
 import io.element.android.features.messages.impl.timeline.model.event.AttachmentItem
 import io.element.android.features.messages.impl.timeline.model.event.GalleryItem
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemAttachmentsContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemAudioContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEmoteContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemFileContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemGalleryContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemImageContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLocationContent
@@ -32,8 +30,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.captionTreeOrNull
 import io.element.android.features.messages.test.timeline.FakeHtmlConverterProvider
 import io.element.android.features.messages.test.timeline.FakeTextPillificator
@@ -266,26 +263,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemVideoContent(
-            filename = "filename",
-            fileSize = 0L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = false,
-            duration = Duration.ZERO,
-            mediaSource = MediaSource(url = "url", json = null),
-            thumbnailSource = null,
-            aspectRatio = null,
-            blurHash = null,
-            height = null,
-            width = null,
-            mimeType = MimeTypes.OctetStream,
-            formattedFileSize = "0 Bytes",
-            thumbnailWidth = null,
-            thumbnailHeight = null,
-            fileExtension = "",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -320,27 +298,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemVideoContent(
-            filename = "body.mp4",
-            fileSize = 555L,
-            caption = "body.mp4 caption",
-            formattedCaption = SpannedString("formatted"),
-            htmlCaption = "formatted",
-            isEdited = true,
-            duration = 1.minutes,
-            mediaSource = MediaSource(url = "url", json = null),
-            thumbnailSource = MediaSource("url_thumbnail"),
-            aspectRatio = 3f,
-            blurHash = A_BLUR_HASH,
-            height = 100,
-            width = 300,
-            mimeType = MimeTypes.Mp4,
-            formattedFileSize = "555 Bytes",
-            thumbnailWidth = 5,
-            thumbnailHeight = 10,
-            fileExtension = "mp4",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -352,19 +310,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemAudioContent(
-            filename = "filename",
-            fileSize = 0L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = false,
-            duration = Duration.ZERO,
-            mediaSource = MediaSource(url = "url", json = null),
-            mimeType = MimeTypes.OctetStream,
-            formattedFileSize = "0 Bytes",
-            fileExtension = "",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -389,19 +335,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemAudioContent(
-            filename = "body.mp3",
-            fileSize = 123L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = true,
-            duration = 1.minutes,
-            mediaSource = MediaSource(url = "url", json = null),
-            mimeType = MimeTypes.Mp3,
-            formattedFileSize = "123 Bytes",
-            fileExtension = "mp3",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -413,21 +347,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemVoiceContent(
-            filename = "filename",
-            fileSize = 0L,
-            eventId = AN_EVENT_ID,
-            caption = null,
-            formattedCaption = null,
-            isEdited = false,
-            duration = Duration.ZERO,
-            mediaSource = MediaSource(url = "url", json = null),
-            mimeType = MimeTypes.OctetStream,
-            waveform = emptyList<Float>().toImmutableList(),
-            fileExtension = "",
-            formattedFileSize = "0 Bytes",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -456,21 +376,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemVoiceContent(
-            eventId = AN_EVENT_ID,
-            filename = "body.ogg",
-            fileSize = 123L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = true,
-            duration = 1.minutes,
-            mediaSource = MediaSource(url = "url", json = null),
-            mimeType = MimeTypes.Ogg,
-            waveform = persistentListOf(1f, 2f),
-            fileExtension = "ogg",
-            formattedFileSize = "123 Bytes",
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -594,19 +500,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemFileContent(
-            filename = "filename",
-            fileSize = 0L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = false,
-            mediaSource = MediaSource(url = "url", json = null),
-            thumbnailSource = null,
-            formattedFileSize = "0 Bytes",
-            fileExtension = "",
-            mimeType = MimeTypes.OctetStream
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -637,19 +531,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemFileContent(
-            filename = "body.pdf",
-            fileSize = 123L,
-            caption = null,
-            formattedCaption = null,
-            isEdited = true,
-            mediaSource = MediaSource(url = "url", json = null),
-            thumbnailSource = MediaSource("url_thumbnail"),
-            formattedFileSize = "123 Bytes",
-            fileExtension = "pdf",
-            mimeType = MimeTypes.Pdf
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -860,7 +742,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
     }
 
     @Test
-    fun `test create GalleryMessageType with video items returns TimelineItemGalleryContent`() = runTest {
+    fun `test create GalleryMessageType with video items is blocked`() = runTest {
         val sut = createTimelineItemContentMessageFactory()
         val result = sut.create(
             content = createMessageContent(
@@ -893,32 +775,11 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemGalleryContent(
-            body = "Gallery body",
-            caption = "Gallery body",
-            formattedCaption = null,
-            isEdited = false,
-            items = persistentListOf(
-                GalleryItem(
-                    filename = "video.mp4",
-                    mimeType = MimeTypes.Mp4,
-                    mediaSource = MediaSource("video_url"),
-                    type = GalleryItem.Type.Video,
-                    thumbnailSource = MediaSource("thumbnail_url"),
-                    width = 200,
-                    height = 100,
-                    thumbnailWidth = 20,
-                    thumbnailHeight = 10,
-                    blurhash = A_BLUR_HASH,
-                    duration = 1.minutes,
-                )
-            )
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
-    fun `test create GalleryMessageType with audio items returns TimelineItemAttachmentsContent`() = runTest {
+    fun `test create GalleryMessageType with audio items is blocked`() = runTest {
         val sut = createTimelineItemContentMessageFactory()
         val result = sut.create(
             content = createMessageContent(
@@ -946,28 +807,11 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemAttachmentsContent(
-            body = "Gallery body",
-            caption = "Gallery body",
-            formattedCaption = null,
-            isEdited = false,
-            attachments = persistentListOf(
-                AttachmentItem(
-                    filename = "audio.mp3",
-                    mimeType = MimeTypes.Mp3,
-                    mediaSource = MediaSource("audio_url"),
-                    thumbnailSource = null,
-                    fileSize = 123L,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "mp3",
-                )
-            )
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
-    fun `test create GalleryMessageType with file items returns TimelineItemAttachmentsContent`() = runTest {
+    fun `test create GalleryMessageType with file items is blocked`() = runTest {
         val sut = createTimelineItemContentMessageFactory()
         val result = sut.create(
             content = createMessageContent(
@@ -996,24 +840,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemAttachmentsContent(
-            body = "Gallery body",
-            caption = "Gallery body",
-            formattedCaption = null,
-            isEdited = false,
-            attachments = persistentListOf(
-                AttachmentItem(
-                    filename = "document.pdf",
-                    mimeType = MimeTypes.Pdf,
-                    mediaSource = MediaSource("file_url"),
-                    thumbnailSource = null,
-                    fileSize = 456L,
-                    formattedFileSize = "456 Bytes",
-                    fileExtension = "pdf",
-                )
-            )
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
@@ -1070,7 +897,7 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
     }
 
     @Test
-    fun `test create GalleryMessageType with only Other items returns TimelineItemAttachmentsContent with empty attachments`() = runTest {
+    fun `test create GalleryMessageType with only Other items is blocked`() = runTest {
         val sut = createTimelineItemContentMessageFactory()
         val result = sut.create(
             content = createMessageContent(
@@ -1086,18 +913,11 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        val expected = TimelineItemAttachmentsContent(
-            body = "Gallery body",
-            caption = "Gallery body",
-            formattedCaption = null,
-            isEdited = false,
-            attachments = persistentListOf(),
-        )
-        assertThat(result).isEqualTo(expected)
+        assertThat(result).isEqualTo(TimelineItemUnknownContent)
     }
 
     @Test
-    fun `test create GalleryMessageType with mixed image and file items returns TimelineItemAttachmentsContent`() = runTest {
+    fun `test create GalleryMessageType with mixed image and file items keeps only images`() = runTest {
         val sut = createTimelineItemContentMessageFactory()
         val result = sut.create(
             content = createMessageContent(
@@ -1143,9 +963,8 @@ class TimelineItemContentMessageFactoryTest : RobolectricTest() {
             senderProfile = aProfileDetails(),
             eventId = AN_EVENT_ID,
         )
-        assertThat(result).isInstanceOf(TimelineItemAttachmentsContent::class.java)
-        val attachmentsContent = result as TimelineItemAttachmentsContent
-        assertThat(attachmentsContent.attachments).hasSize(2)
+        assertThat(result).isInstanceOf(TimelineItemGalleryContent::class.java)
+        assertThat((result as TimelineItemGalleryContent).items).hasSize(1)
     }
 
     @Test

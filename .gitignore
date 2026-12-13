@@ -112,3 +112,15 @@ lint/tmp/
 .DS_Store
 
 checkouts/**
+
+# Private no-media build inputs
+**/google-services.json
+*.p12
+*.jks
+*signing.properties
+*service-account*.json
+
+# Deployment-specific material is private
+/private/
+/deployment/
+*.local.properties

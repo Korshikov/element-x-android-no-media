@@ -103,15 +103,11 @@ class ConfigureRoomPresenter(
         val cameraPhotoPicker = mediaPickerProvider.registerCameraPhotoPicker(
             onResult = { uri -> if (uri != null) dataStore.setAvatarUri(uri = uri, cached = true) },
         )
-        val galleryImagePicker = mediaPickerProvider.registerGalleryImagePicker(
-            onResult = { uri -> if (uri != null) dataStore.setAvatarUri(uri = uri) }
-        )
 
         val avatarActions by remember(createRoomConfig.avatarUri) {
             derivedStateOf {
                 listOfNotNull(
                     AvatarAction.TakePhoto,
-                    AvatarAction.ChoosePhoto,
                     AvatarAction.Remove.takeIf { createRoomConfig.avatarUri != null },
                 ).toImmutableList()
             }
@@ -203,7 +199,7 @@ class ConfigureRoomPresenter(
                 is ConfigureRoomEvent.CreateRoom -> createRoom(createRoomConfig)
                 is ConfigureRoomEvent.HandleAvatarAction -> {
                     when (event.action) {
-                        AvatarAction.ChoosePhoto -> galleryImagePicker.launch()
+                        AvatarAction.ChoosePhoto -> Unit
                         AvatarAction.TakePhoto -> if (cameraPermissionState.permissionGranted) {
                             cameraPhotoPicker.launch()
                         } else {

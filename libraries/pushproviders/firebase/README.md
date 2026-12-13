@@ -1,7 +1,7 @@
-# Firebase
+# Firebase configuration
 
-## Configuration
+The app reads an ignored local `app/google-services.json` through the Google Services Gradle plugin. Register the release application ID from `BuildTimeConfig` in your own Firebase project, then download its Android configuration. Upstream Firebase resources have been removed.
 
-In order to make only this module know about Firebase, the plugin `com.google.gms.google-services` has been disabled from the `app` module.
+Set `NO_MEDIA_PUSH_GATEWAY_URL` (or Gradle property `noMediaPushGatewayUrl`) to your HTTPS Matrix push gateway endpoint when building Gplay. Deployment URLs and Firebase project identifiers belong in private local configuration, never tracked source or public documentation. Gplay pre-build validation rejects a missing or invalid endpoint. F-Droid uses UnifiedPush and needs no Firebase configuration.
 
-To be able to change the values set to `google_app_id` in the file `build.gradle.kts` of this module, you should enable the plugin `com.google.gms.google-services` again, copy the file `google-services.json` to the folder `/app`, build the project, and check the generated file `app/build/generated/res/google-services/<buildtype>/values/values.xml` to import the generated values into the `firebase.xml` files.
+Server service-account credentials must stay on the gateway, outside source control and the APK. Release signing credentials also remain external. Never publish actual deployment configurations or build logs containing private endpoints.

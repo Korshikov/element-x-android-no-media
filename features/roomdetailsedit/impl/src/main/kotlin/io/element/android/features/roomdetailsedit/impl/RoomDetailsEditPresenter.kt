@@ -105,14 +105,6 @@ class RoomDetailsEditPresenter(
                 }
             }
         )
-        val galleryImagePicker = mediaPickerProvider.registerGalleryImagePicker(
-            onResult = { uri ->
-                if (uri != null) {
-                    temporaryUriDeleter.delete(roomAvatarUriEdited?.toUri())
-                    roomAvatarUriEdited = uri.toString()
-                }
-            }
-        )
 
         LaunchedEffect(cameraPermissionState.permissionGranted) {
             if (cameraPermissionState.permissionGranted && pendingPermissionRequest) {
@@ -125,7 +117,6 @@ class RoomDetailsEditPresenter(
             derivedStateOf {
                 listOfNotNull(
                     AvatarAction.TakePhoto,
-                    AvatarAction.ChoosePhoto,
                     AvatarAction.Remove.takeIf { roomAvatarUriEdited != null },
                 ).toImmutableList()
             }
@@ -146,7 +137,7 @@ class RoomDetailsEditPresenter(
                 )
                 is RoomDetailsEditEvent.HandleAvatarAction -> {
                     when (event.action) {
-                        AvatarAction.ChoosePhoto -> galleryImagePicker.launch()
+                        AvatarAction.ChoosePhoto -> Unit
                         AvatarAction.TakePhoto -> if (cameraPermissionState.permissionGranted) {
                             cameraPhotoPicker.launch()
                         } else {

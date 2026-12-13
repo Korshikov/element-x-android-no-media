@@ -151,12 +151,12 @@ class ConfigureRoomPresenterTest : RobolectricTest() {
             // Room avatar
             // Pick avatar
             pickerProvider.givenResult(null)
-            // From gallery
+            // A gallery request is ignored
             val uriFromGallery = AN_URI_FROM_GALLERY
             pickerProvider.givenResult(uriFromGallery.toUri())
             newState.eventSink(ConfigureRoomEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
-            newState = awaitItem()
-            expectedConfig = expectedConfig.copy(avatarUri = uriFromGallery)
+            expectNoEvents()
+            assertThat(newState.avatarActions).doesNotContain(AvatarAction.ChoosePhoto)
             assertThat(newState.config).isEqualTo(expectedConfig)
             // From camera
             val uriFromCamera = AN_URI_FROM_CAMERA

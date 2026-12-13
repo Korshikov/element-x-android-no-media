@@ -780,7 +780,7 @@ class MessageComposerPresenterTest : RobolectricTest() {
     }
 
     @Test
-    fun `present - Pick image from gallery`() = runTest {
+    fun `present - image gallery requests are ignored`() = runTest {
         val room = FakeJoinedRoom(
             typingNoticeResult = { Result.success(Unit) }
         )
@@ -813,12 +813,13 @@ class MessageComposerPresenterTest : RobolectricTest() {
         presenter.test {
             val initialState = awaitFirstItem()
             initialState.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
         }
     }
 
     @Test
-    fun `present - Pick video from gallery`() = runTest {
+    fun `present - video gallery requests are ignored`() = runTest {
         val room = FakeJoinedRoom(
             typingNoticeResult = { Result.success(Unit) }
         )
@@ -852,7 +853,8 @@ class MessageComposerPresenterTest : RobolectricTest() {
         presenter.test {
             val initialState = awaitFirstItem()
             initialState.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
         }
     }
 
@@ -870,17 +872,17 @@ class MessageComposerPresenterTest : RobolectricTest() {
             state.eventSink(MessageComposerEvent.SetMode(editMode))
             state = awaitItem()
             assertThat(state.mode).isEqualTo(editMode)
-            // The media is sent as a new message while the edit stays active. If the mode reset,
-            // a Normal-mode state would be emitted and expectNoEvents() below would fail.
+            // A blocked attachment request must preserve the pending edit.
             state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
             expectNoEvents()
             assertThat(state.mode).isEqualTo(editMode)
         }
     }
 
     @Test
-    fun `present - Pick media from gallery while replying clears the reply mode`() = runTest {
+    fun `present - Pick media from gallery while replying keeps the reply mode`() = runTest {
         val onPreviewAttachmentLambda = lambdaRecorder { _: ImmutableList<Attachment>, _: EventId? -> }
         val navigator = FakeMessagesNavigator(
             onPreviewAttachmentLambda = onPreviewAttachmentLambda
@@ -892,11 +894,11 @@ class MessageComposerPresenterTest : RobolectricTest() {
             state.eventSink(MessageComposerEvent.SetMode(aReplyMode()))
             state = awaitItem()
             assertThat(state.mode).isInstanceOf(MessageComposerMode.Reply::class.java)
-            // The media becomes the reply, so the reply intent is consumed and the composer resets.
             state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
-            state = awaitItem()
-            assertThat(state.mode).isEqualTo(MessageComposerMode.Normal)
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
+            expectNoEvents()
+            assertThat(state.mode).isInstanceOf(MessageComposerMode.Reply::class.java)
         }
     }
 
@@ -913,8 +915,7 @@ class MessageComposerPresenterTest : RobolectricTest() {
             ),
         )
         pickerProvider.givenMimeType(MimeTypes.Images)
-        // Two Uris take the multi-item branch (handlePickedMediaList) instead of delegating to the
-        // single-item path, so the edit is preserved for gallery messages too.
+        // The gallery-message feature flag must not reopen an attachment picker.
         pickerProvider.givenMultipleResults(listOf(mockk(), mockk()))
         presenter.test {
             var state = awaitFirstItem()
@@ -923,7 +924,8 @@ class MessageComposerPresenterTest : RobolectricTest() {
             state = awaitItem()
             assertThat(state.mode).isEqualTo(editMode)
             state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
             expectNoEvents()
             assertThat(state.mode).isEqualTo(editMode)
         }
@@ -944,7 +946,7 @@ class MessageComposerPresenterTest : RobolectricTest() {
     }
 
     @Test
-    fun `present - Pick file from storage will open the preview`() = runTest {
+    fun `present - file picker requests are ignored`() = runTest {
         val room = FakeJoinedRoom(
             typingNoticeResult = { Result.success(Unit) }
         )
@@ -959,7 +961,8 @@ class MessageComposerPresenterTest : RobolectricTest() {
         presenter.test {
             val initialState = awaitFirstItem()
             initialState.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
         }
     }
 
@@ -1044,7 +1047,7 @@ class MessageComposerPresenterTest : RobolectricTest() {
     }
 
     @Test
-    fun `present - Record video`() = runTest {
+    fun `present - video recording requests are ignored`() = runTest {
         val room = FakeJoinedRoom(
             typingNoticeResult = { Result.success(Unit) }
         )
@@ -1061,12 +1064,13 @@ class MessageComposerPresenterTest : RobolectricTest() {
         presenter.test {
             val initialState = awaitFirstItem()
             initialState.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
         }
     }
 
     @Test
-    fun `present - Record video with permission request`() = runTest {
+    fun `present - video recording does not request camera permission`() = runTest {
         val room = FakeJoinedRoom(
             typingNoticeResult = { Result.success(Unit) }
         )
@@ -1083,11 +1087,8 @@ class MessageComposerPresenterTest : RobolectricTest() {
         presenter.test {
             val initialState = awaitFirstItem()
             initialState.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera)
-            val permissionState = awaitItem()
-            assertThat(permissionState.showAttachmentSourcePicker).isFalse()
-            permissionPresenter.setPermissionGranted()
-            skipItems(1)
-            onPreviewAttachmentLambda.assertions().isCalledOnce()
+            advanceUntilIdle()
+            onPreviewAttachmentLambda.assertions().isNeverCalled()
         }
     }
 
@@ -1408,7 +1409,7 @@ class MessageComposerPresenterTest : RobolectricTest() {
     }
 
     @Test
-    fun `present - send uri`() = runTest {
+    fun `present - existing media uri is ignored`() = runTest {
         val presenter = createPresenter(
             room = FakeJoinedRoom(
                 typingNoticeResult = { Result.success(Unit) },
@@ -1425,7 +1426,8 @@ class MessageComposerPresenterTest : RobolectricTest() {
         }.test {
             val initialState = awaitFirstItem()
             initialState.eventSink.invoke(MessageComposerEvent.SendUri(Uri.parse("content://uri")))
-            waitForPredicate { mediaPreProcessor.processCallCount == 1 }
+            advanceUntilIdle()
+            assertThat(mediaPreProcessor.processCallCount).isEqualTo(0)
         }
     }
 

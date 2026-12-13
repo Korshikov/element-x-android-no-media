@@ -77,7 +77,7 @@ class EditUserProfilePresenterTest {
         matrixClient: MatrixClient = FakeMatrixClient(),
         navigator: EditUserProfileNavigator = FakeEditUserProfileNavigator(),
         matrixUser: MatrixUser = aMatrixUser(),
-        permissionsPresenter: PermissionsPresenter = FakePermissionsPresenter(),
+        permissionsPresenter: PermissionsPresenter = FakePermissionsPresenter().apply { setPermissionGranted() },
         temporaryUriDeleter: TemporaryUriDeleter = FakeTemporaryUriDeleter(),
         mediaOptimizationConfigProvider: FakeMediaOptimizationConfigProvider = FakeMediaOptimizationConfigProvider(),
     ): EditUserProfilePresenter {
@@ -103,7 +103,6 @@ class EditUserProfilePresenterTest {
             assertThat(initialState.displayName).isEqualTo(user.displayName)
             assertThat(initialState.userAvatarUrl).isEqualTo(AN_AVATAR_URL)
             assertThat(initialState.avatarActions).containsExactly(
-                AvatarAction.ChoosePhoto,
                 AvatarAction.TakePhoto,
                 AvatarAction.Remove
             )
@@ -191,7 +190,7 @@ class EditUserProfilePresenterTest {
     }
 
     @Test
-    fun `present - obtains avatar uris from gallery`() = runTest {
+    fun `present - ignores avatar gallery requests`() = runTest {
         val user = aMatrixUser(id = A_USER_ID.value, displayName = "Name", avatarUrl = AN_AVATAR_URL)
         fakePickerProvider.givenResult(anotherAvatarUri)
         val presenter = createEditUserProfilePresenter(
@@ -204,7 +203,8 @@ class EditUserProfilePresenterTest {
             val initialState = awaitItem()
             assertThat(initialState.userAvatarUrl).isEqualTo(AN_AVATAR_URL)
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
-            assertThat(awaitItem().userAvatarUrl).isEqualTo(ANOTHER_AVATAR_URL)
+            expectNoEvents()
+            assertThat(initialState.userAvatarUrl).isEqualTo(AN_AVATAR_URL)
         }
     }
 
@@ -269,7 +269,7 @@ class EditUserProfilePresenterTest {
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // Revert it...
-            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             assertThat(awaitItem().saveButtonEnabled).isFalse()
             deleteCallback.assertions().isCalledExactly(2).withSequence(
                 listOf(value(userAvatarUri)),
@@ -299,7 +299,7 @@ class EditUserProfilePresenterTest {
             initialState.eventSink(EditUserProfileEvent.UpdateDisplayName("Name"))
             assertThat(awaitItem().saveButtonEnabled).isFalse()
             // Make a change...
-            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // Revert it...
             initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.Remove))
@@ -388,7 +388,7 @@ class EditUserProfilePresenterTest {
         try {
             presenter.test {
                 val initialState = awaitItem()
-                initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+                initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.TakePhoto))
                 initialState.eventSink(EditUserProfileEvent.Save)
                 consumeItemsUntilPredicate { matrixClient.uploadAvatarCalled }
                 assertThat(matrixClient.uploadAvatarCalled).isTrue()
@@ -413,7 +413,7 @@ class EditUserProfilePresenterTest {
         fakeMediaPreProcessor.givenResult(Result.failure(RuntimeException("Oh no")))
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(EditUserProfileEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             initialState.eventSink(EditUserProfileEvent.Save)
             skipItems(2)
             assertThat(matrixClient.uploadAvatarCalled).isFalse()
@@ -447,7 +447,7 @@ class EditUserProfilePresenterTest {
             givenUploadAvatarResult(Result.failure(RuntimeException("!")))
         }
         try {
-            saveAndAssertFailure(user, matrixClient, EditUserProfileEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            saveAndAssertFailure(user, matrixClient, EditUserProfileEvent.HandleAvatarAction(AvatarAction.TakePhoto))
         } finally {
             tmpFile.delete()
         }

@@ -204,9 +204,7 @@ class RoomDetailsFlowNode(
                         backstack.push(NavTarget.PollHistory)
                     }
 
-                    override fun navigateToMediaGallery() {
-                        backstack.push(NavTarget.MediaGallery)
-                    }
+                    override fun navigateToMediaGallery() = Unit
 
                     override fun navigateToAdminSettings() {
                         backstack.push(NavTarget.AdminSettings)

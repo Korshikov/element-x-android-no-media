@@ -20,7 +20,9 @@ import org.gradle.api.Project
 import java.io.File
 
 fun ApplicationExtension.androidAppConfig(project: Project) {
-    compileSdk = Versions.COMPILE_SDK
+    compileSdk {
+        version = release(Versions.COMPILE_SDK) { minorApiLevel = 1 }
+    }
 
     defaultConfig { defaultApplicationConfig(this, project) }
     compileOptions(::defaultCompileOptions)
@@ -32,7 +34,9 @@ fun ApplicationExtension.androidAppConfig(project: Project) {
 }
 
 fun LibraryExtension.androidLibraryConfig(project: Project) {
-    compileSdk = Versions.COMPILE_SDK
+    compileSdk {
+        version = release(Versions.COMPILE_SDK) { minorApiLevel = 1 }
+    }
 
     defaultConfig { defaultLibraryConfig(this, project) }
     compileOptions(::defaultCompileOptions)

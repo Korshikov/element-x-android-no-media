@@ -78,20 +78,11 @@ class EditUserProfilePresenter(
                 }
             }
         )
-        val galleryImagePicker = mediaPickerProvider.registerGalleryImagePicker(
-            onResult = { uri ->
-                if (uri != null) {
-                    temporaryUriDeleter.delete(userAvatarUri?.toUri())
-                    userAvatarUri = uri.toString()
-                }
-            }
-        )
 
         val avatarActions by remember(userAvatarUri) {
             derivedStateOf {
                 listOfNotNull(
                     AvatarAction.TakePhoto,
-                    AvatarAction.ChoosePhoto,
                     AvatarAction.Remove.takeIf { userAvatarUri != null },
                 ).toImmutableList()
             }
@@ -131,7 +122,7 @@ class EditUserProfilePresenter(
                 )
                 is EditUserProfileEvent.HandleAvatarAction -> {
                     when (event.action) {
-                        AvatarAction.ChoosePhoto -> galleryImagePicker.launch()
+                        AvatarAction.ChoosePhoto -> Unit
                         AvatarAction.TakePhoto -> if (cameraPermissionState.permissionGranted) {
                             cameraPhotoPicker.launch()
                         } else {

@@ -41,6 +41,7 @@ fun LocalMediaView(
     mediaInfo: MediaInfo? = localMedia?.info,
 ) {
     val mimeType = mediaInfo?.mimeType
+    if (!mimeType.isMimeTypeImage()) return
     when {
         mimeType.isMimeTypeImage() -> MediaImageView(
             localMediaViewState = localMediaViewState,

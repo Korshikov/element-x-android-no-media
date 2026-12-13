@@ -82,7 +82,7 @@ class RoomDetailsEditPresenterTest {
 
     private fun createRoomDetailsEditPresenter(
         room: JoinedRoom,
-        permissionsPresenter: PermissionsPresenter = FakePermissionsPresenter(),
+        permissionsPresenter: PermissionsPresenter = FakePermissionsPresenter().apply { setPermissionGranted() },
         temporaryUriDeleter: TemporaryUriDeleter = FakeTemporaryUriDeleter(),
         mediaOptimizationConfigProvider: FakeMediaOptimizationConfigProvider = FakeMediaOptimizationConfigProvider(),
     ): RoomDetailsEditPresenter {
@@ -115,7 +115,6 @@ class RoomDetailsEditPresenterTest {
             assertThat(initialState.roomAvatarUrl).isEqualTo(AN_AVATAR_URL)
             assertThat(initialState.roomTopic).isEqualTo(room.info().topic.orEmpty())
             assertThat(initialState.avatarActions).containsExactly(
-                AvatarAction.ChoosePhoto,
                 AvatarAction.TakePhoto,
                 AvatarAction.Remove
             )
@@ -271,7 +270,7 @@ class RoomDetailsEditPresenterTest {
     }
 
     @Test
-    fun `present - obtains avatar uris from gallery`() = runTest {
+    fun `present - ignores avatar gallery requests`() = runTest {
         val room = aJoinedRoom(
             topic = "My topic",
             displayName = "Name",
@@ -287,7 +286,8 @@ class RoomDetailsEditPresenterTest {
             val initialState = awaitFirstItem()
             assertThat(initialState.roomAvatarUrl).isEqualTo(AN_AVATAR_URL)
             initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
-            assertThat(awaitItem().roomAvatarUrl).isEqualTo(anotherAvatarUri.toString())
+            expectNoEvents()
+            assertThat(initialState.roomAvatarUrl).isEqualTo(AN_AVATAR_URL)
         }
     }
 
@@ -363,7 +363,7 @@ class RoomDetailsEditPresenterTest {
             initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.Remove))
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // Revert it...
-            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             assertThat(awaitItem().saveButtonEnabled).isFalse()
         }
     }
@@ -397,7 +397,7 @@ class RoomDetailsEditPresenterTest {
             initialState.eventSink(RoomDetailsEditEvent.UpdateRoomTopic(""))
             assertThat(awaitItem().saveButtonEnabled).isFalse()
             // Make a change...
-            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             assertThat(awaitItem().saveButtonEnabled).isTrue()
             // Revert it...
             initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.Remove))
@@ -517,7 +517,7 @@ class RoomDetailsEditPresenterTest {
         try {
             presenter.test {
                 val initialState = awaitItem()
-                initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+                initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.TakePhoto))
                 initialState.eventSink(RoomDetailsEditEvent.Save)
                 skipItems(4)
                 updateAvatarResult.assertions().isCalledOnce().with(
@@ -550,7 +550,7 @@ class RoomDetailsEditPresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto))
+            initialState.eventSink(RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.TakePhoto))
             initialState.eventSink(RoomDetailsEditEvent.Save)
             skipItems(3)
             assertThat(awaitItem().saveAction).isInstanceOf(AsyncAction.Failure::class.java)
@@ -600,7 +600,7 @@ class RoomDetailsEditPresenterTest {
             updateAvatarResult = { _, _ -> Result.failure(RuntimeException("!")) },
         )
         try {
-            saveAndAssertFailure(room, RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.ChoosePhoto), deleteCallbackNumberOfInvocation = 2)
+            saveAndAssertFailure(room, RoomDetailsEditEvent.HandleAvatarAction(AvatarAction.TakePhoto), deleteCallbackNumberOfInvocation = 2)
         } finally {
             tmpFile.delete()
         }

@@ -239,9 +239,6 @@ fun RoomDetailsView(
             }
             // Room content
             PreferenceCategory {
-                MediaGalleryItem(
-                    onClick = openMediaGallery
-                )
                 PinnedMessagesItem(
                     pinnedMessagesCount = state.pinnedMessagesCount,
                     onPinnedMessagesClick = onPinnedMessagesClick
