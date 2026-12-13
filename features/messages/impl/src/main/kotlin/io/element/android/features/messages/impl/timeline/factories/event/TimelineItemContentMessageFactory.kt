@@ -87,7 +87,7 @@ class TimelineItemContentMessageFactory(
         eventId: EventId?,
     ): TimelineItemEventContent {
         when (content.type) {
-            is ImageMessageType, is StickerMessageType, is VideoMessageType, is GalleryMessageType,
+            is VideoMessageType,
             is AudioMessageType, is VoiceMessageType, is FileMessageType -> return TimelineItemUnknownContent
             else -> Unit
         }
@@ -362,7 +362,8 @@ class TimelineItemContentMessageFactory(
                         }
                         is GalleryItemType.Other -> null
                     }
-                }
+                }.filter { it.type == GalleryItem.Type.Image }
+                if (galleryItems.isEmpty()) return TimelineItemUnknownContent
                 val hasPreviews = galleryItems.any { it.thumbnailSource != null }
                 val isOnlyVisualMedia = galleryItems.all { item ->
                     item.type.isVisualMedia()

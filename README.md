@@ -5,7 +5,7 @@
 
 # Element X Android
 
-> This fork experiments with text chat and audio calls while restricting media. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for behavior, limitations, builds, and device verification.
+> This fork allows photos and audio/video calls while restricting recorded video/audio playback and the room media gallery. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for behavior, limitations, builds, and device verification.
 
 Element X Android is the next-generation [Matrix](https://matrix.org/) client provided by [Element](https://element.io/).
 

@@ -276,6 +276,7 @@ class ElementCallActivity :
             permissions.forEach { (permission, granted) ->
                 if (granted) {
                     val webKitPermission = when (permission) {
+                        Manifest.permission.CAMERA -> PermissionRequest.RESOURCE_VIDEO_CAPTURE
                         Manifest.permission.RECORD_AUDIO -> PermissionRequest.RESOURCE_AUDIO_CAPTURE
                         else -> return@forEach
                     }
@@ -330,6 +331,7 @@ internal fun mapWebkitPermissions(permissions: Array<String>): List<String> {
     return permissions.mapNotNull { permission ->
         when (permission) {
             PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO
+            PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA
             else -> null
         }
     }

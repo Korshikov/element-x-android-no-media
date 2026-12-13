@@ -79,6 +79,15 @@ private fun StandByCallMenuItem(
                 )
             }
         }
+        IconButton(
+            onClick = { onJoinCallClick(false) },
+            enabled = roomCallState.canStartCall,
+        ) {
+            Icon(
+                imageVector = CompoundIcons.VideoCallSolid(),
+                contentDescription = stringResource(CommonStrings.a11y_start_call),
+            )
+        }
     }
 }
 
@@ -88,7 +97,7 @@ private fun OnGoingCallMenuItem(
     onJoinCallClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (!roomCallState.isUserLocallyInTheCall && roomCallState.isAudioCall) {
+    if (!roomCallState.isUserLocallyInTheCall) {
         Button(
             onClick = onJoinCallClick,
             colors = ButtonDefaults.buttonColors(

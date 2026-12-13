@@ -161,30 +161,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.File(
-                id = A_UNIQUE_ID,
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Apk,
-                    filename = "filename.apk",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "apk",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = null,
-                ),
-                mediaSource = MediaSource(""),
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -265,30 +242,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.Audio(
-                id = A_UNIQUE_ID,
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Mp3,
-                    filename = "filename.mp3",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "mp3",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = null,
-                ),
-                mediaSource = MediaSource(""),
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -319,32 +273,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.Video(
-                id = A_UNIQUE_ID,
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Mp4,
-                    filename = "filename.mp4",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "mp4",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = "2:03",
-                ),
-                mediaSource = MediaSource(""),
-                thumbnailSource = null,
-                blurHash = null,
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -374,30 +303,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.Voice(
-                id = A_UNIQUE_ID,
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Ogg,
-                    filename = "filename.ogg",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "ogg",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = listOf(1f, 2f).toImmutableList(),
-                    duration = "7:36",
-                ),
-                mediaSource = MediaSource(""),
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -499,32 +405,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.Video(
-                id = UniqueId("aUniqueId_0"),
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Mp4,
-                    filename = "video.mp4",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "mp4",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = "2:03",
-                ),
-                mediaSource = MediaSource("video_url"),
-                thumbnailSource = MediaSource("thumbnail_url"),
-                blurHash = null,
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -558,30 +439,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.Audio(
-                id = UniqueId("aUniqueId_0"),
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Mp3,
-                    filename = "audio.mp3",
-                    fileSize = 123L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "123 Bytes",
-                    fileExtension = "mp3",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = null,
-                ),
-                mediaSource = MediaSource("audio_url"),
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -616,30 +474,7 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).containsExactly(
-            MediaItem.File(
-                id = UniqueId("aUniqueId_0"),
-                eventId = AN_EVENT_ID,
-                mediaInfo = MediaInfo(
-                    mimeType = MimeTypes.Pdf,
-                    filename = "document.pdf",
-                    fileSize = 456L,
-                    caption = "caption",
-                    htmlCaption = null,
-                    formattedFileSize = "456 Bytes",
-                    fileExtension = "pdf",
-                    senderId = A_USER_ID,
-                    senderName = "alice",
-                    senderAvatar = null,
-                    dateSent = "0 Day false",
-                    dateSentFull = "0 Full false",
-                    waveform = null,
-                    duration = null,
-                ),
-                mediaSource = MediaSource("file_url"),
-                validationState = noopValidationState,
-            )
-        )
+        assertThat(result).isEmpty()
     }
 
     @Test
@@ -718,11 +553,9 @@ class EventItemFactoryTest {
                 )
             )
         )
-        assertThat(result).hasSize(2)
+        assertThat(result).hasSize(1)
         assertThat(result[0]).isInstanceOf(MediaItem.Image::class.java)
         assertThat((result[0] as MediaItem.Image).id).isEqualTo(UniqueId("aUniqueId_0"))
-        assertThat(result[1]).isInstanceOf(MediaItem.Video::class.java)
-        assertThat((result[1] as MediaItem.Video).id).isEqualTo(UniqueId("aUniqueId_1"))
     }
 
     @Test

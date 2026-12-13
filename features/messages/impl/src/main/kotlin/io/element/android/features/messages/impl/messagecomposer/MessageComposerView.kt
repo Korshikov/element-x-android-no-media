@@ -140,7 +140,7 @@ internal fun MessageComposerView(
         resolveAtRoomMentionDisplay = state.resolveAtRoomMentionDisplay,
         onError = ::onError,
         onTyping = ::onTyping,
-        onSelectRichContent = null,
+        onSelectRichContent = ::sendUri,
         onAddEmoji = onToggleEmojiPicker,
     )
 

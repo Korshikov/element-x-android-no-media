@@ -71,8 +71,8 @@ android {
     defaultConfig {
         applicationId = BuildTimeConfig.APPLICATION_ID
         targetSdk = Versions.TARGET_SDK
-        versionCode = Versions.VERSION_CODE
-        versionName = Versions.VERSION_NAME
+        versionCode = Versions.VERSION_CODE + 1
+        versionName = "${Versions.VERSION_NAME}-nomedia.2"
 
         // Used by the activity-alias ".ElementLinksActivity" in AndroidManifest.xml
         manifestPlaceholders["elementLinksEnabled"] = BuildTimeConfig.ELEMENT_LINKS_ENABLED.toString()

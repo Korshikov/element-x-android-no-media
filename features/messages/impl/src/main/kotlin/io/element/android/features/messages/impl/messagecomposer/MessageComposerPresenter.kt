@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -334,9 +337,13 @@ class MessageComposerPresenter(
                 MessageComposerEvent.PickAttachmentSource.FromGallery -> localCoroutineScope.launch {
                     showAttachmentSourcePicker = false
                     if (isSendGalleryMessagesEnabled) {
-                        galleryMultiMediaPicker.launch()
+                        galleryMultiMediaPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
                     } else {
-                        galleryMediaPicker.launch()
+                        galleryMediaPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
                     }
                 }
                 MessageComposerEvent.PickAttachmentSource.FromFiles -> localCoroutineScope.launch {

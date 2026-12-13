@@ -331,7 +331,7 @@ class EventItemFactory(
                     ))
                 }
             }
-        }
+        }.filterIsInstance<MediaItem.Image>()
     }
 
     private fun createMediaInfo(
