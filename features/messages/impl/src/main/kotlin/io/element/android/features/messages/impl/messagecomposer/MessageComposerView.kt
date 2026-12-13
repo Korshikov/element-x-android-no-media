@@ -8,7 +8,6 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -62,10 +61,6 @@ internal fun MessageComposerView(
     val view = LocalView.current
     fun sendMessage() {
         state.eventSink(MessageComposerEvent.SendMessage)
-    }
-
-    fun sendUri(uri: Uri) {
-        state.eventSink(MessageComposerEvent.SendUri(uri))
     }
 
     fun onAddAttachment() {
@@ -140,7 +135,7 @@ internal fun MessageComposerView(
         resolveAtRoomMentionDisplay = state.resolveAtRoomMentionDisplay,
         onError = ::onError,
         onTyping = ::onTyping,
-        onSelectRichContent = ::sendUri,
+        onSelectRichContent = null,
         onAddEmoji = onToggleEmojiPicker,
     )
 

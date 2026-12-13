@@ -18,10 +18,6 @@ import io.element.android.libraries.matrix.test.A_ROOM_ID
 import io.element.android.libraries.matrix.test.FakeMatrixClient
 import io.element.android.libraries.matrix.test.room.FakeJoinedRoom
 import io.element.android.libraries.matrix.test.timeline.FakeTimeline
-import io.element.android.libraries.mediaupload.api.MediaOptimizationConfigProviderFactory
-import io.element.android.libraries.mediaupload.api.MediaSenderRoomFactory
-import io.element.android.libraries.mediaupload.test.FakeMediaOptimizationConfigProvider
-import io.element.android.libraries.mediaupload.test.FakeMediaSender
 import io.element.android.services.appnavstate.api.ActiveRoomsHolder
 import io.element.android.services.appnavstate.impl.DefaultActiveRoomsHolder
 import io.element.android.tests.testutils.lambda.lambdaRecorder
@@ -61,35 +57,19 @@ class DefaultShareDataSenderTest : RobolectricTest() {
     }
 
     @Test
-    fun `send media ok`() = runTest {
-        val sendMediaResult = lambdaRecorder<Result<Unit>> { Result.success(Unit) }
-        val joinedRoom = FakeJoinedRoom(
-            liveTimeline = FakeTimeline(),
-        )
-        val matrixClient = FakeMatrixClient().apply {
-            givenGetRoomResult(A_ROOM_ID, joinedRoom)
-        }
-        val mediaSender = FakeMediaSender(
-            sendMediaResult = sendMediaResult,
-        )
-        val sender = createDefaultShareDataSender(
-            mediaSenderRoomFactory = { _, _ -> mediaSender },
-        )
+    fun `even an explicitly supplied media payload cannot be sent`() = runTest {
+        val onSharedData = lambdaRecorder<ShareIntentData, Unit> { }
+        val sender = createDefaultShareDataSender(onSharedData = { onSharedData(it) })
         val result = sender.send(
-            client = matrixClient,
+            client = FakeMatrixClient(),
             shareIntentData = ShareIntentData.Uris(
-                text = A_MESSAGE,
-                listOf(
-                    UriToShare(
-                        uri = Uri.parse("content://image.jpg"),
-                        mimeType = MimeTypes.Jpeg,
-                    )
-                )
+                text = null,
+                uris = listOf(UriToShare(Uri.parse("content://sender/photo"), MimeTypes.Jpeg)),
             ),
             roomIds = listOf(A_ROOM_ID),
         )
-        assertThat(result.isSuccess).isTrue()
-        sendMediaResult.assertions().isCalledOnce()
+        assertThat(result.isFailure).isTrue()
+        onSharedData.assertions().isCalledOnce()
     }
 
     @Test
@@ -105,15 +85,9 @@ class DefaultShareDataSenderTest : RobolectricTest() {
 }
 
 private fun createDefaultShareDataSender(
-    mediaSenderRoomFactory: MediaSenderRoomFactory = MediaSenderRoomFactory { _, _ -> FakeMediaSender() },
-    mediaOptimizationConfigProviderFactory: MediaOptimizationConfigProviderFactory = MediaOptimizationConfigProviderFactory {
-        FakeMediaOptimizationConfigProvider()
-    },
     activeRoomsHolder: ActiveRoomsHolder = DefaultActiveRoomsHolder(),
     onSharedData: OnSharedData = OnSharedData {},
 ) = DefaultShareDataSender(
-    mediaSenderRoomFactory = mediaSenderRoomFactory,
-    mediaOptimizationConfigProviderFactory = mediaOptimizationConfigProviderFactory,
     activeRoomsHolder = activeRoomsHolder,
     onSharedData = onSharedData,
 )

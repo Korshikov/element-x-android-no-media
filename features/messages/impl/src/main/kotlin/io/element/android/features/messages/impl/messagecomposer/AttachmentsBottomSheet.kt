@@ -108,11 +108,6 @@ private fun AttachmentSourcePickerMenu(
             leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.TakePhoto())),
             content = { Text(stringResource(R.string.screen_room_attachment_source_camera_photo)) },
         )
-        ListItem(
-            modifier = Modifier.clickable { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Image())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_gallery)) },
-        )
         if (state.canShareLocation) {
             ListItem(
                 modifier = Modifier.clickable {

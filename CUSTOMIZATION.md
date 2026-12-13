@@ -4,11 +4,11 @@ This experimental fork is based on Element X Android v26.11.1, adapted to the fo
 
 ## Allowed and restricted features
 
-- Photo messages and stickers can be displayed. Photo attachments can be sent from the camera, the image-only system picker, keyboard rich content and sharing flows.
+- Photo messages and stickers can be displayed. New photo attachments can only be captured with the camera. The composer does not register gallery, file or video-capture pickers; keyboard media insertion is disabled. Android sharing accepts plain text only and rejects attached URIs. Profile and room avatar menus also offer camera capture and removal only; existing-photo selection is disabled.
 - Incoming and outgoing audio/video calls use the upstream call paths. Camera permission and WebView camera permission handling are restored, including QR scanning.
 - The room media gallery remains hidden and its navigation callback is disabled.
 - Video, voice-message and audio-file playback is blocked for both historical and new messages. The restriction has no timestamp cutoff. Non-image items are removed from timeline galleries and the shared media viewer; local attachment previews also refuse non-image playback.
-- The sender accepts only processed images, including image-only multi-attachment messages. Video/audio attachments, voice-message recording and ordinary files remain disabled. The attachment menu offers photo capture and image selection, without video recording or arbitrary-file selection.
+- The sender accepts only processed images, including image-only multi-attachment messages. Video/audio attachments, voice-message recording and ordinary files remain disabled. The attachment menu offers photo capture without existing-image selection, video recording or arbitrary-file selection.
 - The launcher label still ends in `no media`. The release application ID remains `com.korshikov.elementx.nomedia`, separate from official Element X, with a separate OAuth redirect scheme. Generic Matrix links can offer an app chooser.
 
 The app does not enforce restrictions in other applications or on the homeserver. Verify forwarding, sharing, cached content, mixed attachments and both call implementations on the actual device.
@@ -29,9 +29,11 @@ Use the `arm64-v8a` APK under `app/build/outputs/apk/gplay/release/` for the int
 
 ## Validation and device acceptance
 
-The photo/call update passed 182 targeted checks across media upload, timeline mapping, the shared viewer, composer handling and call routing, with 9 skipped and no failures. This verifies code paths, not real-device camera/call behavior. The signed ARM64 release `26.11.1-nomedia.2` built successfully with release lint. Its package/version, existing release certificate, alignment, camera/microphone permissions and externally supplied push configuration were verified. It can update the previous release APK.
+The camera-only update passed 152 targeted checks without failures or skips: composer presenter 82, share handler/sender 8, image-only sender 5, and profile/room avatar presenters 57. The preceding photo/call update passed 182 targeted checks across media upload, timeline mapping, the shared viewer, composer handling and call routing, with 9 skipped and no failures.
 
-On the phone, test receiving/sending photos, multiple photos and mixed photo/video messages; check that video/audio/voice messages cannot play from old or new history, fullscreen image browsing, room media gallery or Android sharing. Test QR sign-in and incoming/outgoing audio/video calls in both call implementations, including a locked screen and Family Link School time. Verify notifications after the update.
+The signed ARM64 release `26.11.1-nomedia.3` built successfully with critical release lint. Its package/version, existing release certificate, alignment, camera/microphone permissions, text-only share filters and externally supplied push configuration were verified. It can update the previous release APK. These checks do not replace real-device camera/call verification. Photo capture uses the upstream external camera intent.
+
+On the phone, test receiving photos and sending a newly captured photo, including the camera permission prompt. Verify that the attachment menu cannot open the photo/video picker, files or video recording, keyboard media cannot be inserted, Android sharing offers this app for text only, and profile/room avatar menus cannot open the gallery. Check that video/audio/voice messages cannot play from old or new history, fullscreen image browsing or the room media gallery. Test QR sign-in and incoming/outgoing audio/video calls in both call implementations, including a locked screen and Family Link School time. Verify notifications after the update.
 
 ## Updating the fork
 

@@ -8,9 +8,6 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-
 import android.Manifest
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -119,7 +116,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
-import io.element.android.libraries.core.mimetype.MimeTypes.Any as AnyMimeTypes
 
 @Suppress("LargeClass")
 @AssistedInject
@@ -198,26 +194,8 @@ class MessageComposerPresenter(
 
         val canShareLocation by remember { locationService.isServiceAvailable() }.collectAsState()
 
-        val isSendGalleryMessagesEnabled by featureFlagService.isFeatureEnabledFlow(FeatureFlags.SendGalleryMessages)
-            .collectAsState(initial = false)
-
-        val galleryMediaPicker = mediaPickerProvider.registerGalleryPicker { uri, mimeType ->
-            localCoroutineScope.handlePickedMedia(uri, mimeType)
-        }
-        val galleryMultiMediaPicker = mediaPickerProvider.registerGalleryMultiPicker { uris ->
-            localCoroutineScope.handlePickedMediaList(uris)
-        }
-        val filesPicker = mediaPickerProvider.registerFileMultiPicker(AnyMimeTypes) { uris ->
-            localCoroutineScope.handlePickedMediaList(uris, sendAsFile = true)
-        }
-        val fileSinglePicker = mediaPickerProvider.registerFilePicker(AnyMimeTypes) { uri, mimeType ->
-            localCoroutineScope.handlePickedMedia(uri, mimeType ?: MimeTypes.OctetStream, sendAsFile = true)
-        }
         val cameraPhotoPicker = mediaPickerProvider.registerCameraPhotoPicker { uri ->
             localCoroutineScope.handlePickedMedia(uri, MimeTypes.Jpeg)
-        }
-        val cameraVideoPicker = mediaPickerProvider.registerCameraVideoPicker { uri ->
-            localCoroutineScope.handlePickedMedia(uri, MimeTypes.Mp4)
         }
         val isFullScreen = rememberSaveable {
             mutableStateOf(false)
@@ -242,7 +220,6 @@ class MessageComposerPresenter(
                 @Suppress("ElseCaseInsteadOfExhaustiveWhen")
                 when (pendingEvent) {
                     is MessageComposerEvent.PickAttachmentSource.PhotoFromCamera -> cameraPhotoPicker.launch()
-                    is MessageComposerEvent.PickAttachmentSource.VideoFromCamera -> cameraVideoPicker.launch()
                     else -> Unit
                 }
                 pendingEvent = null
@@ -303,21 +280,7 @@ class MessageComposerPresenter(
                         slashCommandAction = slashCommandAction,
                     )
                 }
-                is MessageComposerEvent.SendUri -> {
-                    val inReplyToEventId = (messageComposerContext.composerMode as? MessageComposerMode.Reply)?.eventId
-                    sessionCoroutineScope.launch {
-                        val localMedia = createLocalMedia(
-                            uri = event.uri,
-                            mimeType = null,
-                        )
-                        sendAttachment(
-                            attachment = Attachment.Media(localMedia),
-                            inReplyToEventId = inReplyToEventId,
-                        )
-                    }
-
-                    resetComposerModeAfterAttaching()
-                }
+                is MessageComposerEvent.SendUri -> Unit
                 is MessageComposerEvent.SetMode -> {
                     localCoroutineScope.setMode(event.composerMode, markdownTextEditorState, richTextEditorState)
                 }
@@ -334,39 +297,15 @@ class MessageComposerPresenter(
                         addRecentEmoji(event.emoji).onFailure { Timber.e(it, "Failed to save recent emoji") }
                     }
                 }
-                MessageComposerEvent.PickAttachmentSource.FromGallery -> localCoroutineScope.launch {
+                MessageComposerEvent.PickAttachmentSource.FromGallery,
+                MessageComposerEvent.PickAttachmentSource.FromFiles,
+                MessageComposerEvent.PickAttachmentSource.VideoFromCamera -> {
                     showAttachmentSourcePicker = false
-                    if (isSendGalleryMessagesEnabled) {
-                        galleryMultiMediaPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    } else {
-                        galleryMediaPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    }
-                }
-                MessageComposerEvent.PickAttachmentSource.FromFiles -> localCoroutineScope.launch {
-                    showAttachmentSourcePicker = false
-                    if (isSendGalleryMessagesEnabled) {
-                        filesPicker.launch()
-                    } else {
-                        fileSinglePicker.launch()
-                    }
                 }
                 MessageComposerEvent.PickAttachmentSource.PhotoFromCamera -> localCoroutineScope.launch {
                     showAttachmentSourcePicker = false
                     if (cameraPermissionState.permissionGranted) {
                         cameraPhotoPicker.launch()
-                    } else {
-                        pendingEvent = event
-                        cameraPermissionState.eventSink(PermissionsEvent.RequestPermissions)
-                    }
-                }
-                MessageComposerEvent.PickAttachmentSource.VideoFromCamera -> localCoroutineScope.launch {
-                    showAttachmentSourcePicker = false
-                    if (cameraPermissionState.permissionGranted) {
-                        cameraVideoPicker.launch()
                     } else {
                         pendingEvent = event
                         cameraPermissionState.eventSink(PermissionsEvent.RequestPermissions)
@@ -702,30 +641,6 @@ class MessageComposerPresenter(
         navigator.navigateToPreviewAttachments(persistentListOf(mediaAttachment), inReplyToEventId)
 
         resetComposerModeAfterAttaching()
-    }
-
-    private fun CoroutineScope.handlePickedMediaList(
-        uris: List<Uri>,
-        sendAsFile: Boolean = false,
-    ) {
-        if (uris.isEmpty()) return
-        if (uris.size == 1) {
-            handlePickedMedia(uris.first(), sendAsFile = sendAsFile)
-            return
-        }
-        launch {
-            val attachments = uris.map { uri ->
-                val localMedia = createLocalMedia(
-                    uri = uri,
-                    mimeType = null,
-                )
-                Attachment.Media(localMedia, sendAsFile = sendAsFile)
-            }.toImmutableList()
-            val inReplyToEventId = (messageComposerContext.composerMode as? MessageComposerMode.Reply)?.eventId
-            navigator.navigateToPreviewAttachments(attachments, inReplyToEventId)
-
-            resetComposerModeAfterAttaching()
-        }
     }
 
     private fun resetComposerModeAfterAttaching() {
